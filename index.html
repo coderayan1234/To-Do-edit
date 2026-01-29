@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Jolly To-Do List</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 380px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h1 { color: #ff4d6d; }
+        h2 { margin-top: 15px; color: #118ab2; }
+
+        input {
+            width: 70%;
+            padding: 10px;
+            border-radius: 20px;
+            border: 2px solid #ffb703;
+            outline: none;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .add-btn { background: #06d6a0; color: white; }
+        .done-btn { background: #06d6a0; color: white; }
+        .delete-btn { background: #ef476f; color: white; }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 10px;
+        }
+
+        li {
+            background: #ffd166;
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .done {
+            background: #caffbf;
+            text-decoration: line-through;
+        }
+
+        #clearall {
+            background: #118ab2;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .count-box {
+            margin-top: 10px;
+            font-size: 18px;
+            color: #073b4c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>📝 To-Do List</h1>
+
+    <input type="text" id="new-task" placeholder="Enter a task">
+    <button class="add-btn" onclick="addTask()">Add</button>
+
+    <h2>⏳ Not Done Yet</h2>
+    <ul id="pending-list"></ul>
+
+    <h2>✅ Done</h2>
+    <ul id="done-list"></ul>
+
+    <button id="clearall">Clear All</button>
+
+    <div class="count-box">
+        Pending Tasks: <span id="count">0</span>
+    </div>
+</div>
+
+<script>
+function addTask() {
+    const taskInput = document.getElementById('new-task');
+    const text = taskInput.value.trim();
+    if (!text) {
+        alert("Please enter a task 😊");
+        return;
+    }
+
+    const li = document.createElement('li');
+    const span = document.createElement('span');
+    span.textContent = text;
+
+    const doneBtn = document.createElement('button');
+    doneBtn.textContent = "Done";
+    doneBtn.className = "done-btn";
+
+    const editBtn = document.createElement('button');
+    editBtn.textContent = "Edit";
+    editBtn.style.background = "#ffd166";
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.textContent = "Delete";
+    deleteBtn.className = "delete-btn";
+
+    doneBtn.onclick = () => moveToDone(li);
+    editBtn.onclick = () => editTask(span, editBtn);
+    deleteBtn.onclick = () => {
+        li.remove();
+        updateCount();
+    };
+
+    li.append(span, doneBtn, editBtn, deleteBtn);
+    document.getElementById('pending-list').appendChild(li);
+
+    taskInput.value = "";
+    updateCount();
+}
+
+function editTask(span, btn) {
+    const input = document.createElement('input');
+    input.type = "text";
+    input.value = span.textContent;
+
+    span.replaceWith(input);
+    btn.textContent = "Save";
+
+    btn.onclick = () => {
+        const newSpan = document.createElement('span');
+        newSpan.textContent = input.value.trim() || "Untitled Task";
+        input.replaceWith(newSpan);
+        btn.textContent = "Edit";
+        btn.onclick = () => editTask(newSpan, btn);
+    };
+}
+
+function moveToDone(task) {
+    task.classList.add("done");
+
+    const doneBtn = task.querySelector(".done-btn");
+    const editBtn = task.children[2];
+
+    doneBtn.textContent = "Undo";
+    doneBtn.onclick = () => moveToPending(task);
+
+    editBtn.disabled = true;
+    editBtn.style.opacity = "0.5";
+    editBtn.style.cursor = "not-allowed";
+
+    document.getElementById("done-list").appendChild(task);
+    updateCount();
+}
+
+function moveToPending(task) {
+    task.classList.remove("done");
+
+    const doneBtn = task.querySelector(".done-btn");
+    const editBtn = task.children[2];
+
+    doneBtn.textContent = "Done";
+    doneBtn.onclick = () => moveToDone(task);
+
+    editBtn.disabled = false;
+    editBtn.style.opacity = "1";
+    editBtn.style.cursor = "pointer";
+
+    document.getElementById("pending-list").appendChild(task);
+    updateCount();
+}
+
+document.getElementById("clearall").onclick = () => {
+    document.getElementById("pending-list").innerHTML = "";
+    document.getElementById("done-list").innerHTML = "";
+    updateCount();
+};
+
+function updateCount() {
+    document.getElementById("count").innerText =
+        document.getElementById("pending-list").childElementCount;
+}
+</script>
+</body>
+</html>
